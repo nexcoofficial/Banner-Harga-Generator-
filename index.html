@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXCO - Banner Harga Generator AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #003333 0%, #4A878F 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #003333 0%, #4A878F 100%);
+            color: white;
+            padding: 40px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            width: 200px;
+            height: auto;
+        }
+        
+        .header-text {
+            text-align: left;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .section h2 {
+            color: #003333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #4A878F;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #003333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4A878F;
+            box-shadow: 0 0 0 3px rgba(74, 135, 143, 0.1);
+        }
+        
+        .color-dropdown {
+            position: relative;
+        }
+        
+        .color-selected {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .color-selected:hover {
+            border-color: #4A878F;
+        }
+        
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .color-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #4A878F;
+            border-radius: 8px;
+            margin-top: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .color-dropdown-content.show {
+            display: block;
+        }
+        
+        .color-option {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .color-option:hover {
+            background: #f8f9fa;
+        }
+        
+        .color-option.selected {
+            background: #4A878F;
+            color: white;
+        }
+        
+        .color-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            flex-shrink: 0;
+        }
+        
+        .color-info {
+            flex-grow: 1;
+        }
+        
+        .color-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .color-hex {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .ai-platform-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .ai-option {
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .ai-option:hover {
+            border-color: #4A878F;
+            background: #f8f9ff;
+        }
+        
+        .ai-option.selected {
+            border-color: #003333;
+            background: #003333;
+            color: white;
+        }
+        
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #003333 0%, #4A878F 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 51, 51, 0.4);
+        }
+        
+        .output-section {
+            grid-column: 1 / -1;
+        }
+        
+        .prompt-output {
+            background: #1e293b;
+            color: #10b981;
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .copy-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .preview {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+            margin-top: 20px;
+        }
+        
+        .preview h3 {
+            margin-bottom: 15px;
+            color: #003333;
+        }
+        
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .tag {
+            padding: 8px 15px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .tag:hover {
+            background: #4A878F;
+            color: white;
+        }
+        
+        .tag.active {
+            background: #003333;
+            color: white;
+            border-color: #4A878F;
+        }
+        
+        .size-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .size-option {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .size-option:hover {
+            border-color: #4A878F;
+        }
+        
+        .size-option.selected {
+            border-color: #003333;
+            background: #f8f9ff;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .template-card {
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .template-card:hover {
+            border-color: #4A878F;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .template-card.selected {
+            border-color: #003333;
+            background: #f8f9ff;
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-text {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+          
+            <div class="header-text">
+                <h1>NEXCO</h1>
+                <p>Banner Harga Generator AI - Tinggal Copy & Paste!</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- Left Column -->
+            <div class="section">
+                <h2> Informasi Produk</h2>
+                
+                <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="productName" placeholder="Contoh: Gamis Ayunda Premium" value="Gamis Ayunda Premium">
+                </div>
+                
+                <div class="form-group">
+                    <label>Kategori Produk</label>
+                    <select id="productCategory">
+                        <option value="fashion">Fashion/Pakaian</option>
+                        <option value="electronics">Elektronik</option>
+                        <option value="food">Makanan/Minuman</option>
+                        <option value="beauty">Kecantikan</option>
+                        <option value="gadget">Gadget/Tech</option>
+                        <option value="health">Kesehatan/Suplemen</option>
+                        <option value="sports">Olahraga</option>
+                        <option value="home">Rumah Tangga</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Harga Normal (Rp)</label>
+                    <input type="number" id="normalPrice" placeholder="319000" value="319000">
+                </div>
+                
+                <div class="form-group">
+                    <label>Harga Diskon (Rp)</label>
+                    <input type="number" id="discountPrice" placeholder="199000" value="199000">
+                </div>
+                
+                <div class="form-group">
+                    <label>Persentase Diskon (%)</label>
+                    <input type="number" id="discountPercent" placeholder="45" value="45" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Rating (0-5)</label>
+                    <input type="number" step="0.1" id="rating" placeholder="4.9" value="4.9" min="0" max="5">
+                </div>
+                
+                <div class="form-group">
+                    <label>Jumlah Review</label>
+                    <input type="number" id="reviewCount" placeholder="1073" value="1073">
+                </div>
+                
+                <div class="form-group">
+                    <label>Jumlah Terjual</label>
+                    <input type="text" id="soldCount" placeholder="2.7RB" value="2.7RB">
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="section">
+                <h2>🎨 Pilih Warna Tema</h2>
+                <div class="form-group">
+                    <label>Warna Banner</label>
+                    <div class="color-dropdown">
+                        <div class="color-selected" onclick="toggleColorDropdown()">
+                            <div class="color-preview" id="colorPreview" style="background: #FF6B2C;"></div>
+                            <div style="flex-grow: 1;">
+                                <div id="colorSelectedName">🟠 Orange Energy</div>
+                                <div style="font-size: 12px; opacity: 0.7;" id="colorSelectedHex">#FF6B2C</div>
+                            </div>
+                            <span>▼</span>
+                        </div>
+                        <div class="color-dropdown-content" id="colorDropdown">
+                            <div class="color-option selected" data-color="orange" data-hex="#FF6B2C" data-name="🟠 Orange Energy">
+                                <div class="color-box" style="background: #FF6B2C;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🟠 Orange Energy</div>
+                                    <div class="color-hex">#FF6B2C - Energik & Friendly</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="red" data-hex="#E31E24" data-name="🔴 Red Power">
+                                <div class="color-box" style="background: #E31E24;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🔴 Red Power</div>
+                                    <div class="color-hex">#E31E24 - Urgent & Action</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="blue" data-hex="#2563EB" data-name="🔵 Blue Trust">
+                                <div class="color-box" style="background: #2563EB;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🔵 Blue Trust</div>
+                                    <div class="color-hex">#2563EB - Professional & Reliable</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="green" data-hex="#10B981" data-name="🟢 Green Fresh">
+                                <div class="color-box" style="background: #10B981;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🟢 Green Fresh</div>
+                                    <div class="color-hex">#10B981 - Natural & Eco</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="purple" data-hex="#7C3AED" data-name="🟣 Purple Luxury">
+                                <div class="color-box" style="background: #7C3AED;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🟣 Purple Luxury</div>
+                                    <div class="color-hex">#7C3AED - Premium & Exclusive</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="pink" data-hex="#EC4899" data-name="🩷 Pink Trendy">
+                                <div class="color-box" style="background: #EC4899;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🩷 Pink Trendy</div>
+                                    <div class="color-hex">#EC4899 - Modern & Stylish</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="yellow" data-hex="#FBBF24" data-name="🟡 Yellow Bright">
+                                <div class="color-box" style="background: #FBBF24;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🟡 Yellow Bright</div>
+                                    <div class="color-hex">#FBBF24 - Cheerful & Eye-catching</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="black" data-hex="#000000" data-name="⚫ Black Premium">
+                                <div class="color-box" style="background: linear-gradient(135deg, #000000 0%, #FFD700 100%);"></div>
+                                <div class="color-info">
+                                    <div class="color-name">⚫ Black Premium</div>
+                                    <div class="color-hex">#000000 - Ultra Luxury</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="teal" data-hex="#14B8A6" data-name="🔷 Teal Modern">
+                                <div class="color-box" style="background: #14B8A6;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🔷 Teal Modern</div>
+                                    <div class="color-hex">#14B8A6 - Contemporary & Cool</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="indigo" data-hex="#4F46E5" data-name="🟦 Indigo Bold">
+                                <div class="color-box" style="background: #4F46E5;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🟦 Indigo Bold</div>
+                                    <div class="color-hex">#4F46E5 - Strong & Confident</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="coral" data-hex="#FF6B6B" data-name="🔶 Coral Warm">
+                                <div class="color-box" style="background: #FF6B6B;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🔶 Coral Warm</div>
+                                    <div class="color-hex">#FF6B6B - Warm & Inviting</div>
+                                </div>
+                            </div>
+                            <div class="color-option" data-color="cyan" data-hex="#06B6D4" data-name="🔵 Cyan Cool">
+                                <div class="color-box" style="background: #06B6D4;"></div>
+                                <div class="color-info">
+                                    <div class="color-name">🔵 Cyan Cool</div>
+                                    <div class="color-hex">#06B6D4 - Fresh & Clean</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 style="margin-top: 30px;">🤖 Pilih Platform AI</h2>
+                <div class="ai-platform-grid">
+                    <div class="ai-option selected" data-platform="dreamina">
+                        <strong>Dreamina AI</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Best Quality</div>
+                    </div>
+                    <div class="ai-option" data-platform="leonardo">
+                        <strong>Leonardo AI</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Fast & Good</div>
+                    </div>
+                    <div class="ai-option" data-platform="midjourney">
+                        <strong>Midjourney</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Artistic</div>
+                    </div>
+                    <div class="ai-option" data-platform="dalle">
+                        <strong>DALL-E 3</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Balanced</div>
+                    </div>
+                </div>
+                
+                <h2 style="margin-top: 30px;">📐 Ukuran Banner</h2>
+                <div class="size-options">
+                    <div class="size-option selected" data-size="16:9" data-dimension="1200x630">
+                        <strong>Landing Page</strong>
+                        <div style="font-size: 12px;">16:9</div>
+                    </div>
+                    <div class="size-option" data-size="1:1" data-dimension="1080x1080">
+                        <strong>Instagram Post</strong>
+                        <div style="font-size: 12px;">1:1</div>
+                    </div>
+                    <div class="size-option" data-size="9:16" data-dimension="1080x1920">
+                        <strong>IG Story</strong>
+                        <div style="font-size: 12px;">9:16</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Features -->
+            <div class="section" style="grid-column: 1 / -1;">
+                <h2>✨ Fitur Tambahan</h2>
+                <div class="feature-tags">
+                    <div class="tag active" data-feature="product-image">📸 Gambar Produk</div>
+                    <div class="tag active" data-feature="rating">⭐ Rating & Review</div>
+                    <div class="tag active" data-feature="discount-badge">🏷️ Badge Diskon</div>
+                    <div class="tag active" data-feature="ori-badge">✅ Badge Original</div>
+                    <div class="tag active" data-feature="cta-button">🛒 Button CTA</div>
+                    <div class="tag active" data-feature="footer-note">📝 Footer Note</div>
+                    <div class="tag" data-feature="logo">🏢 Logo Brand</div>
+                    <div class="tag" data-feature="timer">⏰ Countdown Timer</div>
+                    <div class="tag" data-feature="shipping">🚚 Free Shipping</div>
+                    <div class="tag" data-feature="guarantee">💯 Garansi</div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Nama Toko/Brand</label>
+                    <input type="text" id="storeName" placeholder="Contoh: Dinistore" value="Dinistore">
+                </div>
+                
+                <div class="form-group">
+                    <label>Bahasa</label>
+                    <select id="language">
+                        <option value="id">Bahasa Indonesia</option>
+                        <option value="en">English</option>
+                        <option value="mix">Mix (Indo-English)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Pesan Footer / Note (Opsional)</label>
+                    <select id="footerNoteTemplate" onchange="selectFooterTemplate()">
+                        <option value="">-- Pilih Template Footer --</option>
+                        <option value="SETIAP PEMBAYARAN LEWAT TRANSFER AKAN ADA POTONGAN HARGA DAN ONGKIR">Transfer = Diskon + Free Ongkir</option>
+                        <option value="GARANSI RESMI 1 TAHUN + FREE ONGKIR SELURUH INDONESIA">Garansi Resmi + Free Ongkir</option>
+                        <option value="BELI HARI INI DAPAT BONUS + FREE SHIPPING">Beli Hari Ini = Bonus + Free Ship</option>
+                        <option value="COD TERSEDIA + BISA RETUR DALAM 7 HARI">COD Available + 7 Days Return</option>
+                        <option value="100% ORIGINAL + MONEY BACK GUARANTEE">100% Original + Money Back</option>
+                        <option value="FLASH SALE! STOK TERBATAS HANYA HARI INI">Flash Sale! Limited Stock Today</option>
+                        <option value="BPOM CERTIFIED + HALAL + FREE KONSULTASI">BPOM + Halal + Free Consult</option>
+                        <option value="BAYAR DI TEMPAT + GRATIS ONGKIR + GARANSI 30 HARI">COD + Free Ship + 30 Days Warranty</option>
+                        <option value="custom">✏️ Tulis Custom</option>
+                    </select>
+                    <textarea id="footerNote" rows="2" placeholder="Atau tulis custom footer note di sini..." style="margin-top: 10px;">SETIAP PEMBAYARAN LEWAT TRANSFER AKAN ADA POTONGAN HARGA DAN ONGKIR</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Gaya Desain</label>
+                    <select id="designStyle">
+                        <option value="modern">Modern & Clean</option>
+                        <option value="luxury">Luxury & Premium</option>
+                        <option value="playful">Playful & Fun</option>
+                        <option value="minimal">Minimal & Simple</option>
+                        <option value="bold">Bold & Striking</option>
+                    </select>
+                </div>
+                
+                <button class="generate-btn" onclick="generatePrompt()">
+                    🚀 GENERATE PROMPT SEKARANG!
+                </button>
+            </div>
+            
+            <!-- Output Section -->
+            <div class="section output-section">
+                <h2>📋 Prompt Hasil Generate</h2>
+                <div class="prompt-output" id="promptOutput">
+Prompt akan muncul di sini setelah Anda klik tombol Generate...
+
+Silakan isi form di atas dan klik "GENERATE PROMPT SEKARANG!"
+                </div>
+                <button class="copy-btn" onclick="copyPrompt()">📋 COPY PROMPT</button>
+                
+                <div class="preview">
+                    <h3>💡 Cara Pakai:</h3>
+                    <ol style="padding-left: 20px; line-height: 2;">
+                        <li>Isi semua form di atas sesuai produk Anda</li>
+                        <li>Pilih warna tema yang sesuai</li>
+                        <li>Pilih platform AI yang akan digunakan</li>
+                        <li>Klik tombol "GENERATE PROMPT"</li>
+                        <li>Copy prompt yang sudah di-generate</li>
+                        <li>Paste ke platform AI pilihan Anda</li>
+                        <li>Generate dan download banner Anda!</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Quick Templates -->
+            <div class="section" style="grid-column: 1 / -1;">
+                <h2>⚡ Template Cepat</h2>
+                <div class="template-grid">
+                    <div class="template-card" onclick="loadTemplate('fashion')">
+                        <div style="font-size: 40px;">👗</div>
+                        <strong>Fashion</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Gamis, Hijab, dll</div>
+                    </div>
+                    <div class="template-card" onclick="loadTemplate('electronics')">
+                        <div style="font-size: 40px;">📱</div>
+                        <strong>Elektronik</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Gadget, HP, dll</div>
+                    </div>
+                    <div class="template-card" onclick="loadTemplate('food')">
+                        <div style="font-size: 40px;">🍔</div>
+                        <strong>Makanan</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Snack, Kue, dll</div>
+                    </div>
+                    <div class="template-card" onclick="loadTemplate('beauty')">
+                        <div style="font-size: 40px;">💄</div>
+                        <strong>Kecantikan</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Skincare, Makeup</div>
+                    </div>
+                    <div class="template-card" onclick="loadTemplate('gadget')">
+                        <div style="font-size: 40px;">💻</div>
+                        <strong>Gadget</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Laptop, Tech</div>
+                    </div>
+                    <div class="template-card" onclick="loadTemplate('health')">
+                        <div style="font-size: 40px;">💊</div>
+                        <strong>Kesehatan</strong>
+                        <div style="font-size: 12px; margin-top: 5px;">Suplemen, Obat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">✅ Prompt berhasil dicopy!</div>
+    
+    <script>
+        let selectedColor = 'orange';
+        let selectedColorHex = '#FF6B2C';
+        let selectedPlatform = 'dreamina';
+        let selectedSize = '16:9';
+        let activeFeatures = ['product-image', 'rating', 'discount-badge', 'ori-badge', 'cta-button', 'footer-note'];
+        
+        // Toggle Color Dropdown
+        function toggleColorDropdown() {
+            const dropdown = document.getElementById('colorDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.color-selected') && !event.target.closest('.color-selected')) {
+                const dropdown = document.getElementById('colorDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+        
+        // Color Selection
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedColor = this.dataset.color;
+                selectedColorHex = this.dataset.hex;
+                
+                // Update preview
+                document.getElementById('colorPreview').style.background = this.dataset.hex;
+                document.getElementById('colorSelectedName').textContent = this.dataset.name;
+                document.getElementById('colorSelectedHex').textContent = this.dataset.hex;
+                
+                // Close dropdown
+                document.getElementById('colorDropdown').classList.remove('show');
+            });
+        });
+        
+        // AI Platform Selection
+        document.querySelectorAll('.ai-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.ai-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPlatform = this.dataset.platform;
+            });
+        });
+        
+        // Size Selection
+        document.querySelectorAll('.size-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.size-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedSize = this.dataset.size;
+            });
+        });
+        
+        // Feature Tags
+        document.querySelectorAll('.tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const feature = this.dataset.feature;
+                if (activeFeatures.includes(feature)) {
+                    activeFeatures = activeFeatures.filter(f => f !== feature);
+                } else {
+                    activeFeatures.push(feature);
+                }
+            });
+        });
+        
+        // Footer Template Selection
+        function selectFooterTemplate() {
+            const template = document.getElementById('footerNoteTemplate').value;
+            const footerNote = document.getElementById('footerNote');
+            
+            if (template === 'custom') {
+                footerNote.value = '';
+                footerNote.focus();
+            } else if (template) {
+                footerNote.value = template;
+            }
+        }
+        
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+        
+        function getColorData(color) {
+            const colors = {
+                red: { hex: '#E31E24', name: 'RED', mood: 'urgent, action-driving, powerful', accent: 'white and black' },
+                orange: { hex: '#FF6B2C', name: 'ORANGE', mood: 'energetic, friendly, optimistic', accent: 'white and navy' },
+                purple: { hex: '#7C3AED', name: 'PURPLE', mood: 'luxury, premium, exclusive', accent: 'gold and white' },
+                blue: { hex: '#2563EB', name: 'BLUE', mood: 'trustworthy, professional, reliable', accent: 'white and light blue' },
+                green: { hex: '#10B981', name: 'GREEN', mood: 'fresh, natural, eco-friendly', accent: 'white and dark green' },
+                black: { hex: '#000000', name: 'BLACK', mood: 'ultra-luxury, sophisticated, premium', accent: 'gold and white' },
+                pink: { hex: '#EC4899', name: 'HOT PINK', mood: 'trendy, modern, stylish', accent: 'purple and white' },
+                yellow: { hex: '#FBBF24', name: 'BRIGHT YELLOW', mood: 'eye-catching, cheerful, energetic', accent: 'black and orange' },
+                teal: { hex: '#14B8A6', name: 'TEAL', mood: 'contemporary, cool, balanced', accent: 'white and navy' },
+                indigo: { hex: '#4F46E5', name: 'INDIGO', mood: 'bold, confident, strong', accent: 'white and gold' },
+                coral: { hex: '#FF6B6B', name: 'CORAL', mood: 'warm, inviting, friendly', accent: 'white and cream' },
+                cyan: { hex: '#06B6D4', name: 'CYAN', mood: 'fresh, clean, modern', accent: 'white and dark blue' }
+            };
+            return colors[color];
+        }
+        
+        function generatePrompt() {
+            const productName = document.getElementById('productName').value;
+            const normalPrice = document.getElementById('normalPrice').value;
+            const discountPrice = document.getElementById('discountPrice').value;
+            const discountPercent = document.getElementById('discountPercent').value;
+            const rating = document.getElementById('rating').value;
+            const reviewCount = document.getElementById('reviewCount').value;
+            const soldCount = document.getElementById('soldCount').value;
+            const storeName = document.getElementById('storeName').value;
+            const footerNote = document.getElementById('footerNote').value;
+            const language = document.getElementById('language').value;
+            const designStyle = document.getElementById('designStyle').value;
+            const category = document.getElementById('productCategory').value;
+            
+            const colorData = getColorData(selectedColor);
+            const formattedNormalPrice = formatCurrency(normalPrice);
+            const formattedDiscountPrice = formatCurrency(discountPrice);
+            
+            let prompt = '';
+            
+            // Base prompt based on platform
+            if (selectedPlatform === 'dreamina' || selectedPlatform === 'leonardo') {
+                prompt = `Professional e-commerce price banner for ${productName}, ${designStyle} ${colorData.mood} ${colorData.name} theme (${colorData.hex}), modern layout. `;
+                
+                // Product Image
+                if (activeFeatures.includes('product-image')) {
+                    const productDesc = getProductDescription(category);
+                    prompt += `Left section: high-quality product image of ${productDesc}, professional photography, well-lit. `;
+                }
+                
+                // Right section - Price info
+                prompt += `Right section: `;
+                
+                // Rating
+                if (activeFeatures.includes('rating')) {
+                    prompt += `Top: ${rating} golden stars "★★★★★" rating with "${reviewCount} Reviews | ${soldCount} Sold" text. `;
+                }
+                
+                // Discount Badge
+                if (activeFeatures.includes('discount-badge')) {
+                    prompt += `Top right corner: large circular ${colorData.name} badge "${discountPercent}% OFF" in bold white text. `;
+                }
+                
+                // Price
+                prompt += `Center focus: small strikethrough "Rp.${formattedNormalPrice}" in gray, MASSIVE bold ${colorData.name} price "Rp.${formattedDiscountPrice}" (LARGEST element, main focal point). `;
+                
+                // ORI Badge
+                if (activeFeatures.includes('ori-badge')) {
+                    prompt += `${colorData.name} circular "ORI" badge. `;
+                }
+                
+                // Guarantee
+                if (activeFeatures.includes('guarantee')) {
+                    prompt += `${colorData.name} text "${storeName} 100% Original Guarantee" with subtitle "Money Back if Not Authentic". `;
+                }
+                
+                // CTA Button
+                if (activeFeatures.includes('cta-button')) {
+                    prompt += `Prominent ${colorData.name} gradient rounded button with shopping cart icon "🛒 ORDER NOW" in white bold text. `;
+                }
+                
+                // Logo
+                if (activeFeatures.includes('logo')) {
+                    prompt += `Top left: "${storeName}" logo, professional branding. `;
+                }
+                
+                // Timer
+                if (activeFeatures.includes('timer')) {
+                    prompt += `Countdown timer showing urgency "⏰ Sale ends in 24:00:00". `;
+                }
+                
+                // Shipping
+                if (activeFeatures.includes('shipping')) {
+                    prompt += `Free shipping badge with truck icon "🚚 FREE SHIPPING". `;
+                }
+                
+                // Footer Note
+                if (activeFeatures.includes('footer-note') && footerNote) {
+                    prompt += `Bottom: wide ${colorData.name} banner with white bold text "NOTE: ${footerNote}". `;
+                }
+                
+                // Language
+                const langText = language === 'id' ? 'Indonesian language, all text in Bahasa Indonesia' : 
+                                language === 'en' ? 'English language, all text in English' : 
+                                'Mixed Indonesian-English language';
+                
+                prompt += `${langText}. Clean white background, ${colorData.accent} accents, ${designStyle} aesthetic, professional studio lighting, ${selectedSize} aspect ratio, ultra HD, photorealistic, high detail, sharp focus.`;
+                
+            } else if (selectedPlatform === 'midjourney') {
+                prompt = `${productName} e-commerce price banner, ${colorData.name} theme ${colorData.hex}, ${designStyle} design ::2 `;
+                
+                if (activeFeatures.includes('product-image')) {
+                    prompt += `product photo left side ::1.5 `;
+                }
+                
+                prompt += `${rating}★ rating, ${discountPercent}% OFF badge, crossed Rp.${formattedNormalPrice}, HUGE ${colorData.name} price Rp.${formattedDiscountPrice} ::3 `;
+                
+                if (activeFeatures.includes('cta-button')) {
+                    prompt += `ORDER NOW button ::1 `;
+                }
+                
+                if (activeFeatures.includes('footer-note')) {
+                    prompt += `${colorData.name} footer banner ::1 `;
+                }
+                
+                prompt += `clean layout, professional, --ar ${selectedSize} --style raw --v 6 --q 2`;
+                
+            } else if (selectedPlatform === 'dalle') {
+                prompt = `Create a professional e-commerce price banner for ${productName}. `;
+                prompt += `Use ${colorData.name} color scheme (${colorData.hex}) with ${designStyle} design style. `;
+                
+                if (activeFeatures.includes('product-image')) {
+                    prompt += `Include product image on the left side. `;
+                }
+                
+                if (activeFeatures.includes('rating')) {
+                    prompt += `Show ${rating} star rating with ${reviewCount} reviews at the top. `;
+                }
+                
+                if (activeFeatures.includes('discount-badge')) {
+                    prompt += `Add a large ${discountPercent}% OFF badge in the corner. `;
+                }
+                
+                prompt += `Display original price Rp.${formattedNormalPrice} crossed out, and main discount price Rp.${formattedDiscountPrice} in very large bold ${colorData.name} text as the focal point. `;
+                
+                if (activeFeatures.includes('ori-badge')) {
+                    prompt += `Include an "ORI" authenticity badge. `;
+                }
+                
+                if (activeFeatures.includes('cta-button')) {
+                    prompt += `Add a prominent "ORDER NOW" button with shopping cart icon. `;
+                }
+                
+                if (activeFeatures.includes('footer-note') && footerNote) {
+                    prompt += `Bottom banner with text: "${footerNote}". `;
+                }
+                
+                prompt += `Aspect ratio ${selectedSize}. Clean, modern, professional quality.`;
+            }
+            
+            document.getElementById('promptOutput').textContent = prompt;
+        }
+        
+        function getProductDescription(category) {
+            const descriptions = {
+                fashion: 'elegant muslim fashion wear, hijab outfit, premium fabric',
+                electronics: 'modern electronic device, sleek gadget, premium tech product',
+                food: 'delicious food product, appetizing snack, gourmet packaging',
+                beauty: 'luxury beauty product, premium skincare, elegant cosmetic',
+                gadget: 'cutting-edge gadget, modern technology device, premium accessory',
+                health: 'health supplement bottle, premium healthcare product, medical packaging',
+                sports: 'athletic equipment, sports gear, fitness product',
+                home: 'home appliance, household item, premium home product'
+            };
+            return descriptions[category] || 'premium product';
+        }
+        
+        function copyPrompt() {
+            const promptText = document.getElementById('promptOutput').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            });
+        }
+        
+        function loadTemplate(type) {
+            const templates = {
+                fashion: {
+                    productName: 'Gamis Ayunda Premium',
+                    category: 'fashion',
+                    normalPrice: '319000',
+                    discountPrice: '199000',
+                    discountPercent: '45',
+                    rating: '4.9',
+                    reviewCount: '1073',
+                    soldCount: '2.7RB',
+                    storeName: 'Dinistore',
+                    footerNote: 'SETIAP PEMBAYARAN LEWAT TRANSFER AKAN ADA POTONGAN HARGA DAN ONGKIR',
+                    color: 'pink'
+                },
+                electronics: {
+                    productName: 'Smartphone XPro Max',
+                    category: 'electronics',
+                    normalPrice: '5999000',
+                    discountPrice: '3999000',
+                    discountPercent: '33',
+                    rating: '4.8',
+                    reviewCount: '2500',
+                    soldCount: '5.2K',
+                    storeName: 'TechMart',
+                    footerNote: 'GARANSI RESMI 1 TAHUN + FREE ONGKIR SELURUH INDONESIA',
+                    color: 'blue'
+                },
+                food: {
+                    productName: 'Kue Kering Premium Box',
+                    category: 'food',
+                    normalPrice: '150000',
+                    discountPrice: '99000',
+                    discountPercent: '34',
+                    rating: '4.9',
+                    reviewCount: '856',
+                    soldCount: '3.5K',
+                    storeName: 'Snack Heaven',
+                    footerNote: 'PESAN HARI INI DAPAT GRATIS SAMPEL + FREE ONGKIR',
+                    color: 'orange'
+                },
+                beauty: {
+                    productName: 'Serum Wajah Glowing',
+                    category: 'beauty',
+                    normalPrice: '299000',
+                    discountPrice: '179000',
+                    discountPercent: '40',
+                    rating: '4.9',
+                    reviewCount: '1829',
+                    soldCount: '8.9K',
+                    storeName: 'Beauty Shop',
+                    footerNote: 'BPOM CERTIFIED + MONEY BACK GUARANTEE',
+                    color: 'purple'
+                },
+                gadget: {
+                    productName: 'Smartwatch Pro Series',
+                    category: 'gadget',
+                    normalPrice: '1299000',
+                    discountPrice: '899000',
+                    discountPercent: '31',
+                    rating: '4.7',
+                    reviewCount: '1456',
+                    soldCount: '4.1K',
+                    storeName: 'Gadget Zone',
+                    footerNote: 'GARANSI 6 BULAN + FREE SCREENGUARD',
+                    color: 'black'
+                },
+                health: {
+                    productName: 'Vitamin C 1000mg',
+                    category: 'health',
+                    normalPrice: '199000',
+                    discountPrice: '129000',
+                    discountPercent: '35',
+                    rating: '4.8',
+                    reviewCount: '2103',
+                    soldCount: '12K',
+                    storeName: 'Health Store',
+                    footerNote: 'BPOM APPROVED + HALAL CERTIFIED',
+                    color: 'green'
+                }
+            };
+            
+            const template = templates[type];
+            if (template) {
+                document.getElementById('productName').value = template.productName;
+                document.getElementById('productCategory').value = template.category;
+                document.getElementById('normalPrice').value = template.normalPrice;
+                document.getElementById('discountPrice').value = template.discountPrice;
+                document.getElementById('discountPercent').value = template.discountPercent;
+                document.getElementById('rating').value = template.rating;
+                document.getElementById('reviewCount').value = template.reviewCount;
+                document.getElementById('soldCount').value = template.soldCount;
+                document.getElementById('storeName').value = template.storeName;
+                document.getElementById('footerNote').value = template.footerNote;
+                
+                // Update selected color
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.classList.remove('selected');
+                    if (option.dataset.color === template.color) {
+                        option.classList.add('selected');
+                        selectedColor = template.color;
+                        selectedColorHex = option.dataset.hex;
+                        document.getElementById('colorPreview').style.background = option.dataset.hex;
+                        document.getElementById('colorSelectedName').textContent = option.dataset.name;
+                        document.getElementById('colorSelectedHex').textContent = option.dataset.hex;
+                    }
+                });
+                
+                // Highlight selected template
+                document.querySelectorAll('.template-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                event.currentTarget.classList.add('selected');
+                
+                // Auto generate
+                generatePrompt();
+            }
+        }
+        
+        // Auto calculate discount percentage
+        document.getElementById('normalPrice').addEventListener('input', calculateDiscount);
+        document.getElementById('discountPrice').addEventListener('input', calculateDiscount);
+        
+        function calculateDiscount() {
+            const normal = parseFloat(document.getElementById('normalPrice').value);
+            const discount = parseFloat(document.getElementById('discountPrice').value);
+            
+            if (normal && discount && normal > discount) {
+                const percent = Math.round(((normal - discount) / normal) * 100);
+                document.getElementById('discountPercent').value = percent;
+            }
+        }
+    </script>
+</body>
+</html>
